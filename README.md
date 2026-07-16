@@ -1,0 +1,1 @@
+# React Nodejs MySQL TypeScript Starter

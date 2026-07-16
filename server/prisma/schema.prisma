@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum UserRole {
+  admin
+  receptionist
+  lab_technician
+  doctor
+}
+
+model User {
+  userId    Int       @id @default(autoincrement()) @map("user_id")
+  username  String    @unique @db.VarChar(50)
+  name      String    @db.VarChar(100)
+  password  String    @db.VarChar(255)
+  role      UserRole
+  isActive  Boolean   @default(true) @map("is_active")
+  lastLogin DateTime? @map("last_login") @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  logs Logs[]
+
+  @@map("users")
+}
+
+model Logs {
+  logId       Int       @id @default(autoincrement()) @map("log_id")
+  timestamp   DateTime  @default(now()) @db.DateTime(0)
+  endpoint    String    @db.VarChar(255)
+  httpMethod  String    @map("http_method") @db.VarChar(10)
+  ipAddress   String    @map("ip_address") @db.VarChar(45)
+  userAgent   String?   @map("user_agent") @db.VarChar(500)
+  userId      Int?      @map("user_id")
+  requestData String?   @map("request_data") @db.Text
+
+  user User? @relation(fields: [userId], references: [userId], onDelete: SetNull)
+
+  @@index([timestamp], map: "idx_timestamp")
+  @@index([ipAddress], map: "idx_ip")
+  @@index([userId], map: "idx_user")
+  @@map("logs")
+}
